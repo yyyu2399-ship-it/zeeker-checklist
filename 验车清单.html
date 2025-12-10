@@ -1,0 +1,407 @@
+<chat-artifact id="zeekr-inspection-checklist-v2.1-clean" version="3" type="application/vnd.chat.code" language="html" title="极氪验车清单 V2.1 (纯净版)">
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>极氪新车/展车交互式验车清单 V2.1</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.6; color: #333; max-width: 1000px; margin: 20px auto; padding: 0 15px; background-color: #f8f9fa; }
+        .container { background-color: #fff; padding: 20px 30px; border-radius: 12px; box-shadow: 0 6px 12px rgba(0,0,0,0.1); }
+        h1, h2 { color: #1264f3; border-bottom: 2px solid #1264f3; padding-bottom: 10px; margin-top: 35px; }
+        h1 { text-align: center; font-size: 2.2em; margin-bottom: 20px; }
+        h2 { font-size: 1.6em; }
+        .item-group { margin-bottom: 30px; border: 1px solid #e9ecef; padding: 25px; border-radius: 10px; }
+        .item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f3f5; }
+        .item:last-child { border-bottom: none; }
+        .item-label { font-weight: bold; flex-basis: 35%; min-width: 180px; }
+        .item-input { flex-basis: 60%; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        input[type="text"], input[type="date"], input[type="number"], select, textarea { padding: 10px; border: 1px solid #ced4da; border-radius: 6px; width: 180px; transition: border-color 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: #1264f3; outline: none; }
+        textarea { width: 100%; min-height: 70px; }
+        .radio-group label, .checkbox-group label { margin-right: 15px; display: inline-flex; align-items: center; cursor: pointer; }
+        input[type="radio"], input[type="checkbox"] { margin-right: 5px; }
+        .photo-upload { display: flex; align-items: center; gap: 10px; }
+        .photo-upload input[type="file"] { display: none; }
+        .photo-upload-label { padding: 8px 14px; background-color: #28a745; color: white; border-radius: 5px; cursor: pointer; font-size: 0.9em; text-align: center; }
+        .photo-upload-label:hover { background-color: #218838; }
+        .photo-preview { max-width: 120px; max-height: 120px; border-radius: 6px; margin-top: 10px; border: 1px solid #ddd; padding: 2px; }
+        .print-button { display: block; width: 100%; padding: 16px; background-color: #1264f3; color: white; border: none; border-radius: 8px; font-size: 1.3em; cursor: pointer; text-align: center; margin-top: 40px; font-weight: bold; }
+        .print-button:hover { background-color: #0b50c2; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; vertical-align: middle; }
+        th { background-color: #f8f9fa; font-weight: bold; }
+        td input[type="text"], td select { width: 100%; box-sizing: border-box; min-width: 80px; }
+        td input[type="checkbox"] { transform: scale(1.2); }
+        .signature-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .notes { font-style: italic; color: #6c757d; margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 4px solid #1264f3; border-radius: 4px; }
+        @media print {
+            body { margin: 0; padding: 0; box-shadow: none; font-size: 10pt; }
+            .container { box-shadow: none; border: none; padding: 0; }
+            .print-button, .photo-upload-label { display: none; }
+            h1, h2 { color: #000 !important; border-color: #000 !important; page-break-after: avoid; }
+            .item-group, table { page-break-inside: avoid; }
+            img { max-width: 200px !important; display: block; }
+            textarea, input, select { -webkit-print-color-adjust: exact; color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>极氪新车/展车交互式验车清单 V2.1</h1>
+
+    <!-- 基础信息 -->
+    <div class="item-group">
+        <h2>一、验车基础信息</h2>
+        <div class="item"><label class="item-label">车型</label><div class="item-input"><input type="text" id="model" placeholder="例如: 极氪001 WE版"></div></div>
+        <div class="item"><label class="item-label">车架号 (VIN)</label><div class="item-input"><input type="text" id="vin" placeholder="输入或扫描车架号"><div class="photo-upload"><label for="vin-photo" class="photo-upload-label">上传照片</label><input type="file" id="vin-photo" accept="image/*" onchange="previewImage(this, 'vin-preview')"><img id="vin-preview" class="photo-preview" src="" alt=""></div></div></div>
+        <div class="item"><label class="item-label">发动机号/电机号</label><div class="item-input"><input type="text" id="motor_no"></div></div>
+        <div class="item"><label class="item-label">生产日期</label><div class="item-input"><input type="date" id="production_date"></div></div>
+        <div class="item"><label class="item-label">验车日期</label><div class="item-input"><input type="date" id="inspection_date"></div></div>
+        <div class="item"><label class="item-label">验车地点</label><div class="item-input"><input type="text" id="location"></div></div>
+        <div class="item"><label class="item-label">销售顾问</label><div class="item-input"><input type="text" id="sales_consultant"></div></div>
+        <div class="item"><label class="item-label">车辆里程 (km)</label><div class="item-input"><input type="number" id="mileage" min="0" placeholder="公里数"></div></div>
+    </div>
+
+    <!-- 外观检查 -->
+    <div class="item-group">
+        <h2>二、外观检查</h2>
+        <div class="table-container">
+            <h4>车身漆面检查</h4>
+            <table>
+                <thead><tr><th>检查部位</th><th>状态</th><th>问题描述</th><th>严重程度</th></tr></thead>
+                <tbody>
+                    <tr><td>引擎盖</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>前保险杠</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>左前翼子板</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>右前翼子板</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>左前车门</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>右前车门</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>左后车门</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>右后车门</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>左后翼子板</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>右后翼子板</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>后备箱盖</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>后保险杠</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                    <tr><td>车顶</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td><td><select><option>—</option><option>轻微</option><option>一般</option><option>严重</option></select></td></tr>
+                </tbody>
+            </table>
+            <h4>车身缝隙检查</h4>
+            <table>
+                <thead><tr><th>检查项目</th><th>状态</th><th>问题描述</th></tr></thead>
+                <tbody>
+                    <tr><td>引擎盖缝隙均匀</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>左前门缝隙</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>右前门缝隙</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>左后门缝隙</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>右后门缝隙</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>后备箱缝隙</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>前保险杠安装</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>后保险杠安装</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                </tbody>
+            </table>
+            <h4>玻璃检查</h4>
+            <table>
+                <thead><tr><th>玻璃位置</th><th>状态</th><th>生产日期</th><th>问题描述</th></tr></thead>
+                <tbody>
+                    <tr><td>前挡风玻璃</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text" placeholder="例如: ..24"></td><td><input type="text"></td></tr>
+                    <tr><td>左前窗</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text" placeholder="例如: ..24"></td><td><input type="text"></td></tr>
+                    <tr><td>右前窗</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text" placeholder="例如: ..24"></td><td><input type="text"></td></tr>
+                    <tr><td>左后窗</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text" placeholder="例如: ..24"></td><td><input type="text"></td></tr>
+                    <tr><td>右后窗</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text" placeholder="例如: ..24"></td><td><input type="text"></td></tr>
+                    <tr><td>后挡风玻璃</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text" placeholder="例如: ..24"></td><td><input type="text"></td></tr>
+                    <tr><td>天窗玻璃</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text" placeholder="例如: ..24"></td><td><input type="text"></td></tr>
+                </tbody>
+            </table>
+            <h4>轮胎轮毂检查</h4>
+            <table>
+                <thead><tr><th>位置</th><th>轮胎品牌/型号</th><th>生产日期</th><th>胎压</th><th>磨损情况</th><th>轮毂状况</th><th>异常说明</th></tr></thead>
+                <tbody>
+                    <tr><td>左前轮</td><td><input type="text"></td><td><input type="text" placeholder="例如: 2524"></td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>右前轮</td><td><input type="text"></td><td><input type="text" placeholder="例如: 2524"></td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>左后轮</td><td><input type="text"></td><td><input type="text" placeholder="例如: 2524"></td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>右后轮</td><td><input type="text"></td><td><input type="text" placeholder="例如: 2524"></td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>备胎</td><td><input type="text"></td><td><input type="text" placeholder="例如: 2524"></td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                </tbody>
+            </table>
+            <h4>灯光系统检查</h4>
+            <table>
+                <thead><tr><th>灯光类型</th><th>状态</th><th>问题描述</th></tr></thead>
+                <tbody>
+                    <tr><td>远光灯(左)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>远光灯(右)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>近光灯(左)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>近光灯(右)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>日间行车灯</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>前转向灯(左)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>前转向灯(右)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>前雾灯(左)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>前雾灯(右)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>后转向灯(左)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>后转向灯(右)</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>刹车灯</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>倒车灯</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>后雾灯</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>牌照灯</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                    <tr><td>危险警示灯</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="item">
+            <label class="item-label">外观异常照片</label>
+            <div class="item-input">
+                <div class="photo-upload">
+                    <label for="exterior-photo" class="photo-upload-label">上传照片</label>
+                    <input type="file" id="exterior-photo" accept="image/*" onchange="previewImage(this, 'exterior-preview')">
+                    <img id="exterior-preview" class="photo-preview" src="" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 内饰与功能检查 -->
+    <div class="item-group">
+        <h2>三、内饰与功能检查</h2>
+        <h4>座椅功能检查</h4>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>座椅位置</th><th>前后调节</th><th>高低调节</th><th>靠背调节</th><th>腰托调节</th><th>加热功能</th><th>通风功能</th><th>按摩功能</th><th>记忆功能</th><th>异常说明</th></tr></thead>
+                <tbody>
+                    <tr><td>主驾驶</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="text"></td></tr>
+                    <tr><td>副驾驶</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="text"></td></tr>
+                    <tr><td>后排左</td><td><input type="checkbox" disabled></td><td><input type="checkbox" disabled></td><td><input type="checkbox"></td><td><input type="checkbox" disabled></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" disabled></td><td><input type="checkbox" disabled></td><td><input type="text"></td></tr>
+                    <tr><td>后排右</td><td><input type="checkbox" disabled></td><td><input type="checkbox" disabled></td><td><input type="checkbox"></td><td><input type="checkbox" disabled></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" disabled></td><td><input type="checkbox" disabled></td><td><input type="text"></td></tr>
+                    <tr><td>后排中</td><td><input type="checkbox" disabled></td><td><input type="checkbox" disabled></td><td><input type="checkbox"></td><td><input type="checkbox" disabled></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" disabled></td><td><input type="checkbox" disabled></td><td><input type="text"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h4>内饰材质检查</h4>
+        <table>
+            <thead><tr><th>检查部位</th><th>材质类型</th><th>状态</th><th>问题描述</th></tr></thead>
+            <tbody>
+                <tr><td>座椅面料</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>中控台面板</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>门板内饰</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>顶棚</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>地板/脚垫</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>方向盘</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+            </tbody>
+        </table>
+        <h4>中控台检查</h4>
+        <table>
+            <thead><tr><th>检查项目</th><th>状态</th><th>问题描述</th></tr></thead>
+            <tbody>
+                <tr><td>中控屏幕显示</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>中控屏幕触控</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>仪表盘显示</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>方向盘按键</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>空调控制面板</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>换挡机构</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>手刹/电子手刹</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>中央扶手箱</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>储物格功能</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+            </tbody>
+        </table>
+        <div class="item">
+            <label class="item-label">内饰异常照片</label>
+            <div class="item-input">
+                <div class="photo-upload">
+                    <label for="interior-photo" class="photo-upload-label">上传照片</label>
+                    <input type="file" id="interior-photo" accept="image/*" onchange="previewImage(this, 'interior-preview')">
+                    <img id="interior-preview" class="photo-preview" src="" alt="">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 三电及功能系统 -->
+    <div class="item-group">
+        <h2>四、三电及功能系统检查</h2>
+        <h4>电池系统检查 (重点)</h4>
+        <table>
+            <thead><tr><th>检查项目</th><th>数值/状态</th><th>状态</th><th>备注</th></tr></thead>
+            <tbody>
+                <tr><td>电池容量 (kWh)</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td></td></tr>
+                <tr><td>电池健康度 (%)</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td>>95%为正常</td></tr>
+                <tr><td>满电续航显示 (km)</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td></td></tr>
+                <tr><td>当前电量 (%)</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td></td></tr>
+                <tr><td>电池温度</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td></td></tr>
+                <tr><td>电池冷却系统</td><td><input type="text"></td><td><select><option>正常</option><option>异常</option></select></td><td></td></tr>
+            </tbody>
+        </table>
+        <h4>充电系统检查</h4>
+        <table>
+            <thead><tr><th>充电类型</th><th>接口状态</th><th>连接测试</th><th>充电功率显示</th><th>异常说明</th></tr></thead>
+            <tbody>
+                <tr><td>慢充 (AC)</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>成功</option><option>失败</option></select></td><td><input type="text"></td><td><input type="text"></td></tr>
+                <tr><td>快充 (DC)</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>成功</option><option>失败</option></select></td><td><input type="text"></td><td><input type="text"></td></tr>
+            </tbody>
+        </table>
+        <h4>电机系统检查</h4>
+        <table>
+             <thead><tr><th>检查项目</th><th>状态</th><th>问题描述</th></tr></thead>
+             <tbody>
+                <tr><td>电机启动</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>加速响应</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>能量回收</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>驾驶模式切换</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+                <tr><td>电机噪音</td><td><select><option>正常</option><option>异常</option></select></td><td><input type="text"></td></tr>
+             </tbody>
+        </table>
+    </div>
+
+    <!-- 更多功能检查 -->
+    <div class="item-group">
+        <h2>五、更多功能检查</h2>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>系统分类</th><th>功能项目</th><th>配置</th><th>测试结果</th></tr></thead>
+                <tbody>
+                    <tr><td rowspan="8">音响与连接</td><td>收音机</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>蓝牙连接</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>USB 音乐播放</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>在线音乐</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>音质效果</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>各扬声器出声</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>音量调节</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>无线充电</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td rowspan="7">空调系统</td><td>制冷功能</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>制热功能</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>风量调节</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>温度调节</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>内外循环</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>后排出风口</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>空气净化</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td rowspan="8">智能驾驶与影像</td><td>自适应巡航 (ACC)</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>车道保持辅助 (LKA)</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>自动紧急制动 (AEB)</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>盲点监测 (BSD)</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>后方交通预警</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>自动泊车</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>360度全景影像</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>倒车影像</td><td><select><option>有</option><option>无</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td rowspan="6">传感器</td><td>前摄像头</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>侧摄像头</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>后摄像头</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>毫米波雷达</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>激光雷达</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>超声波雷达</td><td><select><option>正常</option><option>异常</option></select></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td rowspan="7">车机系统</td><td>开机速度</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>系统流畅度</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>触控响应</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>语音识别</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>导航功能</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>在线服务</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>应用商店</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td rowspan="6">互联功能</td><td>WiFi 连接</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>4G/5G 网络</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>手机APP 绑定</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>远程控制</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>OTA 升级</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>车联网服务</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td rowspan="10">其他电子功能</td><td>无钥匙进入</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>一键启动</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>电动尾门</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>感应尾门</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>电动后视镜</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>后视镜折叠</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>后视镜加热</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>方向盘加热</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>氛围灯</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                    <tr><td>电动方向盘调节</td><td></td><td><select><option>正常</option><option>异常</option></select></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 证件与物品 -->
+    <div class="item-group">
+        <h2>六、证件文件与随车物品检查</h2>
+        <h4>重要证件</h4>
+        <table>
+            <thead><tr><th>证件名称</th><th>状态</th><th>备注</th></tr></thead>
+            <tbody>
+                <tr><td>机动车合格证</td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>购车发票</td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>车辆一致性证书</td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>进口货物证明(进口车)</td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>车辆环保信息</td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+            </tbody>
+        </table>
+        <h4>随车物品</h4>
+        <table>
+            <thead><tr><th>物品名称</th><th>数量</th><th>状态</th><th>备注</th></tr></thead>
+            <tbody>
+                <tr><td>机械钥匙</td><td><input type="text" value="2把"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>智能钥匙</td><td><input type="text" value="2把"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>便携充电器</td><td><input type="text" value="1个"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>充电连接线</td><td><input type="text" value="1根"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>随车工具包</td><td><input type="text" value="1套"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>三角警示牌</td><td><input type="text" value="1个"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>反光背心</td><td><input type="text" value="1件"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>用户手册</td><td><input type="text" value="1本"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>保修手册</td><td><input type="text" value="1本"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+                <tr><td>快速使用指南</td><td><input type="text" value="1本"></td><td><select><option>齐全</option><option>缺失</option></select></td><td><input type="text"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 结论与确认 -->
+    <div class="item-group">
+        <h2>七、验车结论与确认</h2>
+        <div class="item">
+            <label class="item-label">总体评价</label>
+            <div class="item-input radio-group">
+                <label><input type="radio" name="conclusion" value="pass"> 通过: 无严重问题,可以提车</label><br>
+                <label><input type="radio" name="conclusion" value="conditional"> 条件通过: 有一般问题,整改后提车</label><br>
+                <label><input type="radio" name="conclusion" value="fail"> 不通过: 有严重问题,需要换车或退车</label>
+            </div>
+        </div>
+        <h4>验车完成确认</h4>
+        <div class="checkbox-group">
+            <label><input type="checkbox"> 所有项目检查完毕</label><br>
+            <label><input type="checkbox"> 问题已记录并与销售沟通</label><br>
+            <label><input type="checkbox"> 整改方案已确认</label><br>
+            <label><input type="checkbox"> 4S店承诺已书面化</label>
+        </div>
+        <div class="notes">
+            <strong>注意事项:</strong><br>
+            1. 本清单请在现场逐项检查。<br>
+            2. 所有异常问题必须拍照记录。<br>
+            3. 重要问题必须要求4S店书面承诺解决方案。<br>
+            4. 验车完成后, 建议双方签字确认。
+        </div>
+        <h4>签字确认</h4>
+        <div class="signature-section">
+            <div><label>购车人</label><input type="text" placeholder="姓名/签字"></div>
+            <div><label>销售顾问</label><input type="text" placeholder="姓名/签字"></div>
+            <div><label>交车专员</label><input type="text" placeholder="姓名/签字"></div>
+            <div><label>日期</label><input type="date" id="signature_date"></div>
+        </div>
+    </div>
+
+    <button class="print-button" onclick="window.print()">生成验车报告 (PDF)</button>
+</div>
+
+<script>
+    document.getElementById('inspection_date').valueAsDate = new Date();
+    document.getElementById('signature_date').valueAsDate = new Date();
+
+    function previewImage(input, previewId) {
+        const preview = document.getElementById(previewId);
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+
+</body>
+</html>
+</chat-artifact>
